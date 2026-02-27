@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="headerFragment">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BANMO - 반주자의 모든 것</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap');
+        body { font-family: 'Pretendard', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+
+<body>
+<nav th:fragment="navFragment" class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+        <a href="/" class="text-xl font-black text-indigo-600 tracking-tighter">BANMO</a>
+
+        <div class="flex gap-5 text-gray-600 items-center">
+            <a href="/posts/search"><i class="fa-solid fa-magnifying-glass"></i></a>
+            <a href="/posts/new"><i class="fa-solid fa-circle-plus"></i></a>
+
+            <a href="/mypage" class="flex items-center">
+                <i class="fa-solid fa-user text-lg"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<footer th:fragment="footerFragment" class="bg-gray-50 p-8 text-center text-gray-400 text-xs pb-24">
+    <p>© 2026 BANMO. 모든 반주자의 연결을 위하여.</p>
+</footer>
+</body>
+</html>

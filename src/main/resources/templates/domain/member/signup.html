@@ -1,0 +1,25 @@
+<main class="max-w-xl mx-auto p-6">
+    <h2 class="text-2xl font-black mb-8 text-indigo-600">반모에 오신 걸<br>환영합니다! 🎹</h2>
+
+    <form th:action="@{/signup}" method="post" class="space-y-4">
+        <div>
+            <label class="text-xs font-bold text-gray-400 ml-1">이메일</label>
+            <input type="email" name="email" placeholder="example@banmo.com" required
+                   class="w-full bg-gray-50 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+            <label class="text-xs font-bold text-gray-400 ml-1">비밀번호</label>
+            <input type="password" name="password" placeholder="6자 이상 입력해주세요" required
+                   class="w-full bg-gray-50 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+            <label class="text-xs font-bold text-gray-400 ml-1">닉네임</label>
+            <input type="text" name="nickname" placeholder="멋진 활동명을 정해주세요" required
+                   class="w-full bg-gray-50 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold mt-10 shadow-lg shadow-indigo-100">
+            가입하기
+        </button>
+    </form>
+</main>

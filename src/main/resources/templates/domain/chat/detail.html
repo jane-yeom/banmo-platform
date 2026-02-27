@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>반모 채팅 - [[${post.title}]]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 채팅창 전용 추가 스타일 */
+        #message-area::-webkit-scrollbar { width: 4px; }
+        #message-area::-webkit-scrollbar-thumb { background-color: #e5e7eb; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen flex flex-col">
+
+<header class="bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+    <div class="flex items-center gap-3">
+        <a href="/chat/rooms" class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="15 19l-7-7 7-7" />
+            </svg>
+        </a>
+        <div th:if="${post != null}">
+            <h3 class="font-bold text-gray-900 text-sm line-clamp-1" th:text="${post.title}">게시글 제목</h3>
+            <p class="text-indigo-600 text-xs font-semibold" th:text="${#numbers.formatInteger(post.payAmount, 0, 'COMMA')} + '원'"></p>
+        </div>
+    </div>
+    <img src="/img/logo.png" alt="banmo" class="h-6 opacity-80">
+</header>
+
+<main id="message-area" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f8f9fa]">
+
+    <div th:each="msg : ${messages}"
+         th:class="${msg.senderId == loginMemberId} ? 'flex justify-end' : 'flex justify-start'">
+
+        <div th:class="${msg.senderId == loginMemberId} ? 'max-w-[70%] bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-2 shadow-sm' : 'max-w-[70%] bg-white text-gray-800 rounded-2xl rounded-tl-none px-4 py-2 shadow-sm border border-gray-100'">
+            <p th:if="${msg.senderId != loginMemberId}"
+               class="text-[10px] font-bold mb-1 opacity-70" th:text="${msg.senderNickname}">작성자</p>
+
+            <p class="text-sm leading-relaxed" th:text="${msg.message}">안녕하세요, 거래 가능할까요?</p>
+
+            <p th:class="${msg.senderId == loginMemberId} ? 'text-[9px] text-indigo-200 mt-1 text-right' : 'text-[9px] text-gray-400 mt-1'"
+               th:text="${#temporals.format(msg.sendAt, 'HH:mm')}">14:20</p>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(messages)}" class="text-center py-10">
+        <p class="text-gray-400 text-xs">대화가 시작되었습니다.<br>매너 있는 채팅 부탁드려요!</p>
+    </div>
+</main>
+
+<footer class="bg-white border-t p-4 pb-6">
+    <div class="flex gap-2 max-w-4xl mx-auto">
+        <input type="text" id="message-input"
+               class="flex-1 bg-gray-100 border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 transition-all outline-none"
+               placeholder="메시지를 입력하세요...">
+        <button id="send-btn"
+                class="bg-indigo-600 text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-indigo-700 active:scale-95 transition-all shadow-md">
+            전송
+        </button>
+    </div>
+</footer>
+
+<script th:inline="javascript">
+    document.getElementById('send-btn').addEventListener('click', function() {
+        const input = document.getElementById('message-input');
+        if(input.value.trim() !== "") {
+            alert("전송 기능은 WebSocket 연결 후 작동합니다: " + input.value);
+            input.value = "";
+        }
+    });
+
+    // 페이지 로드 시 스크롤 하단으로
+    const messageArea = document.getElementById('message-area');
+    messageArea.scrollTop = messageArea.scrollHeight;
+</script>
+</body>
+</html>

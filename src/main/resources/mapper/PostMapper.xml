@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.banmo.platform.domain.post.mapper.PostMapper">
+
+    <resultMap id="PostDetailMap" type="com.banmo.platform.domain.post.model.PostDetailDto">
+        <id property="postId" column="post_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="category" column="category"/>
+
+        <result property="instrument" column="instrument"/>
+        <result property="location" column="location"/>
+        <result property="place" column="place"/>
+        <result property="actDate" column="act_date"/>
+        <result property="actTime" column="act_time"/>
+
+        <result property="payAmount" column="pay_amount"/>
+        <result property="payType" column="pay_type"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="createdAt" column="created_at"/>
+
+        <result property="writerId" column="writer_id"/>
+        <result property="writerNickname" column="nickname"/>
+        <result property="writerTrustScore" column="trust_score"/>
+        <result property="writerIsArtist" column="is_artist"/>
+        <result property="profileImgUrl" column="profile_img_url"/>
+        <result property="major" column="major"/>
+        <result property="education" column="education"/>
+        <result property="careerYears" column="career_years"/>
+        <result property="artistIntro" column="introduction"/>
+    </resultMap>
+
+    <resultMap id="PostResponseMap" type="com.banmo.platform.domain.post.model.PostResponseDto">
+        <id property="postId" column="post_id"/>
+        <result property="title" column="title"/>
+        <result property="category" column="category"/>
+        <result property="instrument" column="instrument"/>
+        <result property="location" column="location"/>
+        <result property="actDate" column="act_date"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="payType" column="pay_type"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="writerNickname" column="writer_nickname"/>
+    </resultMap>
+
+    <select id="getPostDetail" resultMap="PostDetailMap">
+        SELECT
+        p.*,
+        m.nickname, m.trust_score, m.profile_img_url,
+        ad.major, ad.education, ad.career_years, ad.introduction
+        FROM post p
+        JOIN member m ON p.writer_id = m.member_id
+        LEFT JOIN artist_detail ad ON m.member_id = ad.artist_id
+        WHERE p.post_id = #{id}
+    </select>
+
+    <update id="updateViewCount">
+        UPDATE post
+        SET view_count = view_count + 1
+        WHERE post_id = #{id}
+    </update>
+
+    <select id="findAll" resultType="com.banmo.platform.domain.post.model.PostResponseDto">
+        SELECT
+        p.post_id,
+        p.title,
+        p.category,
+        p.location,
+        p.pay_amount,
+        p.status,
+        p.created_at,
+        m.nickname AS writer_nickname,
+        m.trust_score AS writer_trust_score  FROM post p
+        LEFT JOIN member m ON p.writer_id = m.member_id
+        ORDER BY p.created_at DESC
+    </select>
+
+    <insert id="savePost" parameterType="com.banmo.platform.domain.post.model.Post">
+        INSERT INTO post (
+        writer_id, category, title, content, location, pay_amount, pay_type, status, created_at
+        ) VALUES (
+        #{writerId}, #{category}, #{title}, #{content}, #{location}, #{payAmount}, #{payType}, 'RECRUITING', NOW()
+        )
+    </insert>
+
+    <select id="findByWriterId" resultType="com.banmo.platform.domain.post.model.PostResponseDto">
+        SELECT
+        post_id, title, category, location, pay_amount, status, created_at
+        FROM post
+        WHERE writer_id = #{writerId}
+        ORDER BY created_at DESC
+    </select>
+
+    <insert id="insertPost">
+        INSERT INTO post (writer_id, category, instrument, title, content, location, place, act_date, act_time, pay_amount)
+        VALUES (#{writerId}, #{category}, #{instrument}, #{title}, #{content}, #{location}, #{place}, #{actDate}, #{actTime}, #{payAmount})
+        )
+    </insert>
+
+    <select id="findById" resultType="com.banmo.platform.domain.post.model.PostDetailDto">
+        SELECT
+        p.*,
+        m.nickname as writer_nickname,
+        m.trust_score as writer_trust_score,
+        m.is_artist as writer_is_artist
+        FROM post p
+        LEFT JOIN member m ON p.writer_id = m.member_id
+        WHERE p.post_id = #{postId}
+    </select>
+
+</mapper>

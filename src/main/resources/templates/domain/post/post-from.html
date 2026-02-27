@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headerFragment}"></head>
+<body class="bg-white">
+<nav class="p-4 border-b flex items-center justify-between sticky top-0 bg-white z-10">
+    <button onclick="history.back()" class="text-gray-600">닫기</button>
+    <h1 class="font-bold text-lg">공고 올리기</h1>
+    <button form="postForm" type="submit" class="text-indigo-600 font-bold">완료</button>
+</nav>
+
+<main class="p-5 max-w-2xl mx-auto">
+    <form id="postForm" th:action="@{/posts/new}" method="post">
+        <div class="mb-6">
+            <label class="block text-sm font-bold text-gray-700 mb-3">카테고리 선택</label>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                <input type="radio" name="category" value="🎓 입시 반주" id="cat1" class="hidden peer" checked>
+                <label for="cat1" class="px-4 py-2 border rounded-full text-sm cursor-pointer peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">🎓 입시 반주</label>
+
+                <input type="radio" name="category" value="⛪ 교회/성가대" id="cat2" class="hidden peer">
+                <label for="cat2" class="px-4 py-2 border rounded-full text-sm cursor-pointer peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">⛪ 교회/성가대</label>
+
+                <input type="radio" name="category" value="💍 결혼식" id="cat3" class="hidden peer">
+                <label for="cat3" class="px-4 py-2 border rounded-full text-sm cursor-pointer peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">💍 결혼식</label>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <input type="text" name="title" placeholder="글 제목" class="w-full p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 focus:ring-indigo-100 transition" required>
+            <textarea name="content" rows="6" placeholder="반주 일시, 장소, 곡목 등 상세 내용을 적어주세요." class="w-full p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 focus:ring-indigo-100 transition" required></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-6">
+            <div>
+                <label class="text-xs font-bold text-gray-400 ml-1">활동 지역</label>
+                <input type="text" name="location" placeholder="예: 서울 서초구" class="w-full p-4 bg-gray-50 rounded-xl outline-none mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-400 ml-1">희망 페이</label>
+                <input type="number" name="payAmount" placeholder="숫자만 입력" class="w-full p-4 bg-gray-50 rounded-xl outline-none mt-1">
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <label class="text-xs font-bold text-gray-400 ml-1">페이 방식</label>
+            <select name="payType" class="w-full p-4 bg-gray-50 rounded-xl outline-none mt-1">
+                <option value="건당">건당</option>
+                <option value="시급">시급</option>
+                <option value="협의">협의 가능</option>
+            </select>
+        </div>
+    </form>
+</main>
+</body>
+</html>

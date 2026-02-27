@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headerFragment}"></head>
+<body class="bg-white pb-24">
+<nav th:replace="~{fragments/layout :: navFragment}"></nav>
+
+<main class="max-w-xl mx-auto">
+    <div class="p-4 flex items-center justify-between border-b">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                <img th:src="@{/images/notes/__${post.getWriterNoteGrade()}__.png}" class="w-8 h-8">
+            </div>
+            <div>
+                <div class="flex items-center gap-1">
+                    <span class="font-bold text-sm" th:text="${post.writerNickname}">반주천재</span>
+                    <span th:if="${post.writerIsArtist}" class="text-[10px] bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded">인증 반주자</span>
+                </div>
+                <p class="text-[10px] text-gray-400" th:text="${post.location}">서초동</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <p class="text-indigo-600 text-xs font-bold" th:text="${post.getWriterNoteTitle()}">안정적인 템포</p>
+            <p class="text-[10px] text-gray-400">음표 점수 <span th:text="${post.writerTrustScore}">0</span>pt</p>
+        </div>
+    </div>
+
+    <div class="p-4">
+        <h2 class="text-xl font-black mb-2" th:text="${post.title}">내일 오전 연습 대타 구합니다</h2>
+        <p class="text-xs text-gray-400 mb-6" th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}">2026.02.26 14:00</p>
+
+        <div class="text-gray-700 leading-relaxed whitespace-pre-wrap mb-10" th:text="${post.content}">
+            상세 내용이 들어가는 자리입니다.
+        </div>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 max-w-xl mx-auto bg-white border-t p-4 flex items-center justify-between z-50">
+        <div>
+            <span class="text-lg font-black text-gray-900" th:text="${#numbers.formatInteger(post.payAmount, 0, 'COMMA')} + '원'">30,000원</span>
+            <span class="text-xs text-gray-400 ml-1">가격 제안 불가</span>
+        </div>
+        <form th:action="@{/chat/rooms}" method="post" id="chatForm">
+            <input type="hidden" name="postId" th:value="${post.postId}">
+            <input type="hidden" name="sellerId" th:value="${post.writerId}">
+
+            <button type="button" onclick="handleChatClick()" class="btn-purple">
+                채팅하기
+            </button>
+        </form>
+    </div>
+</main>
+<script th:inline="javascript">
+    function handleChatClick() {
+        // 1. 서버에서 넘겨준 로그인 멤버 존재 여부 확인
+        const loginMember = [[${loginMember}]];
+
+        if (!loginMember) {
+            if (confirm("채팅은 로그인 후 이용 가능합니다. 로그인하시겠습니까?")) {
+                // 현재 보고 있는 상세 페이지 주소를 저장하고 로그인으로 보냄
+                const currentUrl = window.location.href;
+                location.href = "/login?redirectURL=" + encodeURIComponent(currentUrl);
+            }
+            return;
+        }
+
+        // 2. 로그인 상태라면 폼 전송
+        document.getElementById('chatForm').submit();
+    }
+</script>
+</body>
+</html>

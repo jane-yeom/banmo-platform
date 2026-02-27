@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.banmo.platform.domain.chat.mapper.ChatMapper">
+
+    <select id="findRoomId" resultType="Long">
+        SELECT room_id FROM chat_room
+        WHERE post_id = #{postId} AND buyer_id = #{buyerId}
+    </select>
+
+    <insert id="insertRoom">
+        INSERT INTO chat_room (post_id, buyer_id, seller_id, created_at)
+        VALUES (#{postId}, #{buyerId}, #{sellerId}, NOW())
+    </insert>
+
+    <select id="findChatRoomById" resultType="com.banmo.platform.domain.chat.model.ChatRoomResponse">
+        SELECT
+        room_id,
+        post_id,
+        buyer_id,
+        seller_id
+        FROM chat_room
+        WHERE room_id = #{roomId}
+    </select>
+
+    <insert id="insertMessage">
+        INSERT INTO chat_message (room_id, sender_id, message, send_at)
+        VALUES (#{roomId}, #{senderId}, #{message}, NOW())
+    </insert>
+
+    <select id="findMessagesByRoomId" resultType="com.banmo.platform.domain.chat.model.ChatMessageResponse">
+        SELECT
+        m.message_id, m.room_id, m.sender_id,
+        mem.nickname AS sender_nickname,
+        m.message, m.send_at
+        FROM chat_message m
+        JOIN member mem ON m.sender_id = mem.member_id
+        WHERE m.room_id = #{roomId}
+        ORDER BY m.send_at ASC
+    </select>
+
+    <select id="findRoomsByUserId" resultType="com.banmo.platform.domain.chat.model.ChatRoomResponse">
+        SELECT
+        r.room_id,
+        p.title AS post_title,
+        CASE WHEN r.buyer_id = #{userId} THEN sm.nickname ELSE bm.nickname END AS opponent_nickname,
+        (SELECT message FROM chat_message WHERE room_id = r.room_id ORDER BY send_at DESC LIMIT 1) AS last_message,
+        (SELECT send_at FROM chat_message WHERE room_id = r.room_id ORDER BY send_at DESC LIMIT 1) AS last_sent_at
+        FROM chat_room r
+        JOIN post p ON r.post_id = p.post_id
+        JOIN member bm ON r.buyer_id = bm.member_id
+        JOIN member sm ON r.seller_id = sm.member_id
+        WHERE r.buyer_id = #{userId} OR r.seller_id = #{userId}
+        ORDER BY last_sent_at DESC
+    </select>
+
+</mapper>
