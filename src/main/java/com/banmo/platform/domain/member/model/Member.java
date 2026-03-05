@@ -1,15 +1,22 @@
 package com.banmo.platform.domain.member.model;
 
 import lombok.Data;
+
+import java.time.LocalDateTime;
+
 @Data
 public class Member {
     private Long memberId;
     private String email;
-    private String nickname;
-    private Integer trustScore = 0; // 0점부터 시작!
-    private boolean isArtist;
-    private String role;
     private String password;
+    private String nickname;
+    private String phone;
+    private String role;
+    private String profileImgUrl;
+    private Integer trustScore;
+    private boolean isArtist;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     // 점수에 따른 음표 등급 (Thymeleaf에서 호출)
     public String getNoteGrade() {

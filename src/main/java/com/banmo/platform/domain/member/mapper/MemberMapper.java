@@ -15,4 +15,6 @@ public interface MemberMapper {
 
     // 매너 온도 업데이트 (리뷰 완료 시 호출)
     void update(@Param("memberId") Long memberId, @Param("point") Double point);
+
+    Member findByLoginId(String loginId, String password);
 }

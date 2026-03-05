@@ -22,7 +22,6 @@ public class MemberService {
         // 비밀번호 암호화 필수!
         member.setPassword(passwordEncoder.encode(dto.getPassword()));
         member.setNickname(dto.getNickname());
-
         member.setRole("ROLE_USER");    // 당근마켓식 권한 통일
         member.setTrustScore(0);        // 0점(무음)에서 시작하는 선율
         member.setArtist(false);        // 초기값은 일반 유저
@@ -32,5 +31,16 @@ public class MemberService {
 
     public Member findByEmail(String email) {
         return memberMapper.findByEmail(email);
+    }
+
+    public Member login(String email, String password) {
+        // 이메일로 회원 조회
+        Member member = memberMapper.findByEmail(email);
+
+        // 회원이 존재하고 비밀번호가 일치하면 반환
+        if (member != null && passwordEncoder.matches(password, member.getPassword())) {
+            return member;
+        }
+        return null; // 로그인 실패
     }
 }

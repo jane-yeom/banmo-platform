@@ -42,27 +42,22 @@
             <input type="hidden" name="postId" th:value="${post.postId}">
             <input type="hidden" name="sellerId" th:value="${post.writerId}">
 
-            <button type="button" onclick="handleChatClick()" class="btn-purple">
+            <button type="button"
+                    th:onclick="${session.loginMember == null} ? 'goToLogin()' : 'submitChat()'"
+                    class="btn-purple">
                 채팅하기
             </button>
         </form>
     </div>
 </main>
 <script th:inline="javascript">
-    function handleChatClick() {
-        // 1. 서버에서 넘겨준 로그인 멤버 존재 여부 확인
-        const loginMember = [[${loginMember}]];
-
-        if (!loginMember) {
-            if (confirm("채팅은 로그인 후 이용 가능합니다. 로그인하시겠습니까?")) {
-                // 현재 보고 있는 상세 페이지 주소를 저장하고 로그인으로 보냄
-                const currentUrl = window.location.href;
-                location.href = "/login?redirectURL=" + encodeURIComponent(currentUrl);
-            }
-            return;
+    function goToLogin() {
+        if (confirm("채팅은 로그인 후 이용 가능합니다. 로그인하시겠습니까?")) {
+            location.href = "/login?redirectURL=" + encodeURIComponent(window.location.href);
         }
+    }
 
-        // 2. 로그인 상태라면 폼 전송
+    function submitChat() {
         document.getElementById('chatForm').submit();
     }
 </script>

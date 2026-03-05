@@ -9,7 +9,12 @@
     </insert>
 
     <select id="findByEmail" resultType="com.banmo.platform.domain.member.model.Member">
-        SELECT * FROM member WHERE email = #{email}
+        SELECT
+        member_id, email, password, nickname, phone,
+        role, profile_img_url, trust_score, is_artist,
+        created_at, updated_at
+        FROM member
+        WHERE email = #{email}
     </select>
 
     <select id="countByNickname" resultType="int">
@@ -21,5 +26,15 @@
         SET manner_temperature = manner_temperature + #{point}
         WHERE member_id = #{memberId}
     </update>
+
+    <select id="getArtistProfile" resultType="ArtistProfileDto">
+        SELECT
+        m.name, m.email, m.nickname,
+        ad.major, ad.education, ad.career_years, ad.introduction,
+        ad.location, ad.has_car, ad.preferred_pay, ad.available_time
+        FROM member m
+        JOIN artist_detail ad ON m.member_id = ad.artist_id
+        WHERE m.member_id = #{memberId}
+    </select>
 
 </mapper>

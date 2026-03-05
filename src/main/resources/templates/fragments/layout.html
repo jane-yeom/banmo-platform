@@ -13,25 +13,40 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
     </style>
 </head>
-
 <body>
 <nav th:fragment="navFragment" class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
-        <a href="/" class="text-xl font-black text-indigo-600 tracking-tighter">BANMO</a>
-
-        <div class="flex gap-5 text-gray-600 items-center">
-            <a href="/posts/search"><i class="fa-solid fa-magnifying-glass"></i></a>
-            <a href="/posts/new"><i class="fa-solid fa-circle-plus"></i></a>
-
-            <a href="/mypage" class="flex items-center">
-                <i class="fa-solid fa-user text-lg"></i>
-            </a>
-        </div>
+        <a href="/" class="text-xl font-black text-indigo-600">BANMO</a>
     </div>
 </nav>
 
-<footer th:fragment="footerFragment" class="bg-gray-50 p-8 text-center text-gray-400 text-xs pb-24">
-    <p>© 2026 BANMO. 모든 반주자의 연결을 위하여.</p>
-</footer>
+<main>
+</main>
+
+<div th:fragment="bottomTabFragment" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-6 py-3 flex justify-between items-center z-50">
+    <button type="button"
+            onclick="handleWriteClick()"
+            class="absolute -top-6 left-1/2 -translate-x-1/2 bg-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-indigo-200 text-2xl flex items-center justify-center font-light z-[100] cursor-pointer">
+        +
+    </button>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    function handleWriteClick() {
+        console.log("버튼 클릭 감지!");
+        // 타임리프 문법이 JS 문법 에러를 안 내도록 초기값 설정 필수
+        const isLogin = [[${loginMember != null}]];
+
+        if (!isLogin) {
+            if (confirm("로그인하시겠습니까?")) {
+                location.href = "/login";
+            }
+        } else {
+            location.href = "/posts/new";
+        }
+    }
+    /*]]>*/
+</script>
 </body>
 </html>

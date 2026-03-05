@@ -8,13 +8,12 @@ import com.banmo.platform.domain.member.model.Member;
 import com.banmo.platform.domain.member.service.MemberService;
 import com.banmo.platform.domain.post.model.PostDetailDto;
 import com.banmo.platform.domain.post.service.PostService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
@@ -27,41 +26,53 @@ public class ChatController {
     private final PostService postService;
 
     @PostMapping("/chat/rooms")
-    public String createRoom(@ModelAttribute ChatRoomRequest dto, Principal principal) {
+    public String createRoom(@ModelAttribute ChatRoomRequest dto, HttpServletRequest request) {
+        // 1. 세션에서 멤버 객체 바로 꺼내기
+        HttpSession session = request.getSession(false);
+        Member buyer = (session != null) ? (Member) session.getAttribute("loginMember") : null;
 
-        Member buyer = memberService.findByEmail(principal.getName());
+        if (buyer == null) {
+            return "redirect:/login"; // 세션 없으면 로그인으로
+        }
+
         Long roomId = chatService.getOrCreateRoom(dto, buyer.getMemberId());
-
         return "redirect:/chat/rooms/" + roomId;
     }
 
     @GetMapping("/chat/rooms")
-    public String chatList(Principal principal, Model model) {
-        Member loginMember = memberService.findByEmail(principal.getName());
+    public String chatList(@SessionAttribute(name = "loginMember", required = false) Member loginMember,
+                           Model model) {
+        if (loginMember == null) {
+            return "redirect:/login";
+        }
 
-        // 내가 참여 중인 모든 채팅방 목록 조회
+        // 2. 내가 참여 중인 모든 채팅방 목록 조회
         List<ChatRoomResponse> rooms = chatService.getUserRooms(loginMember.getMemberId());
 
         model.addAttribute("rooms", rooms);
+        model.addAttribute("loginMember", loginMember); // 뷰에서 필요할 수 있으니 추가
         return "domain/chat/list";
     }
 
     @GetMapping("/chat/rooms/{roomId}")
-    public String chatDetail(@PathVariable Long roomId, Model model, Principal principal) {
-        // 1. 로그인 체크
-        if (principal == null) {
-            System.out.println("로그인 정보가 없어 메인으로 리다이렉트합니다.");
+    public String chatDetail(@PathVariable Long roomId,
+                             HttpServletRequest request, // 세션을 위해 추가
+                             Model model) {
+
+        // 1. 세션에서 직접 로그인 정보 꺼내기
+        HttpSession session = request.getSession(false);
+        Member loginMember = (session != null) ? (Member) session.getAttribute("loginMember") : null;
+
+        // 2. 로그인 체크 (시큐리티 대신 수동 체크)
+        if (loginMember == null) {
+
             return "redirect:/login";
         }
-
-        // 2. 현재 사용자 정보
-        Member loginMember = memberService.findByEmail(principal.getName());
 
         // 3. 채팅방 정보 가져오기
         ChatRoomResponse roomInfo = chatService.getRoomInfo(roomId);
         if (roomInfo == null) {
-            System.out.println(roomId + "번 채팅방 정보를 찾을 수 없습니다.");
-            return "redirect:/chat/rooms"; // 목록으로 튕김
+            return "redirect:/chat/rooms";
         }
 
         // 4. 게시글 정보 가져오기
@@ -69,7 +80,7 @@ public class ChatController {
 
         model.addAttribute("roomId", roomId);
         model.addAttribute("messages", chatService.getMessages(roomId));
-        model.addAttribute("loginMemberId", loginMember.getMemberId());
+        model.addAttribute("loginMember", loginMember); // 자바스크립트가 인식할 이름
         model.addAttribute("post", post);
 
         return "domain/chat/detail";

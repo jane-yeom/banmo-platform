@@ -25,7 +25,6 @@
         <result property="writerTrustScore" column="trust_score"/>
         <result property="writerIsArtist" column="is_artist"/>
         <result property="profileImgUrl" column="profile_img_url"/>
-        <result property="major" column="major"/>
         <result property="education" column="education"/>
         <result property="careerYears" column="career_years"/>
         <result property="artistIntro" column="introduction"/>
@@ -44,22 +43,44 @@
         <result property="writerNickname" column="writer_nickname"/>
     </resultMap>
 
-    <select id="getPostDetail" resultMap="PostDetailMap">
+    <insert id="savePost" parameterType="com.banmo.platform.domain.post.model.Post" useGeneratedKeys="true" keyProperty="postId">
+        INSERT INTO post (
+        writer_id, category, instrument, title, content,
+        location, place, act_date, act_time, pay_amount,
+        pay_type, status, created_at
+        ) VALUES (
+        #{writerId}, #{category}, #{instrument}, #{title}, #{content},
+        #{location}, #{place}, #{actDate}, #{actTime}, #{payAmount},
+        #{payType}, 'RECRUITING', NOW()
+        )
+    </insert>
+    <select id="getPostDetail" resultType="com.banmo.platform.domain.post.model.PostDetailDto">
         SELECT
-        p.*,
-        m.nickname, m.trust_score, m.profile_img_url,
-        ad.major, ad.education, ad.career_years, ad.introduction
+        p.post_id,
+        p.writer_id,
+        p.category,
+        p.instrument,  p.title,
+        p.content,
+        p.location,
+        p.place,
+        p.act_date,
+        p.act_time,
+        p.pay_amount,
+        p.pay_type,
+        p.status,
+        p.view_count,
+        p.created_at,
+        m.nickname AS writerNickname,
+        m.trust_score AS writerTrustScore,
+        m.profile_img_url AS profileImgUrl,
+        ad.education,
+        ad.career_years AS careerYears,
+        ad.introduction
         FROM post p
         JOIN member m ON p.writer_id = m.member_id
         LEFT JOIN artist_detail ad ON m.member_id = ad.artist_id
         WHERE p.post_id = #{id}
     </select>
-
-    <update id="updateViewCount">
-        UPDATE post
-        SET view_count = view_count + 1
-        WHERE post_id = #{id}
-    </update>
 
     <select id="findAll" resultType="com.banmo.platform.domain.post.model.PostResponseDto">
         SELECT
@@ -68,6 +89,7 @@
         p.category,
         p.location,
         p.pay_amount,
+        p.pay_type,
         p.status,
         p.created_at,
         m.nickname AS writer_nickname,
@@ -76,13 +98,11 @@
         ORDER BY p.created_at DESC
     </select>
 
-    <insert id="savePost" parameterType="com.banmo.platform.domain.post.model.Post">
-        INSERT INTO post (
-        writer_id, category, title, content, location, pay_amount, pay_type, status, created_at
-        ) VALUES (
-        #{writerId}, #{category}, #{title}, #{content}, #{location}, #{payAmount}, #{payType}, 'RECRUITING', NOW()
-        )
-    </insert>
+    <update id="updateViewCount">
+        UPDATE post
+        SET view_count = view_count + 1
+        WHERE post_id = #{id}
+    </update>
 
     <select id="findByWriterId" resultType="com.banmo.platform.domain.post.model.PostResponseDto">
         SELECT
@@ -91,12 +111,6 @@
         WHERE writer_id = #{writerId}
         ORDER BY created_at DESC
     </select>
-
-    <insert id="insertPost">
-        INSERT INTO post (writer_id, category, instrument, title, content, location, place, act_date, act_time, pay_amount)
-        VALUES (#{writerId}, #{category}, #{instrument}, #{title}, #{content}, #{location}, #{place}, #{actDate}, #{actTime}, #{payAmount})
-        )
-    </insert>
 
     <select id="findById" resultType="com.banmo.platform.domain.post.model.PostDetailDto">
         SELECT

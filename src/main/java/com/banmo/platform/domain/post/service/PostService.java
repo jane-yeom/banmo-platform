@@ -1,11 +1,10 @@
 package com.banmo.platform.domain.post.service;
 
 import com.banmo.platform.domain.member.mapper.MemberMapper;
-import com.banmo.platform.domain.member.model.Member;
 import com.banmo.platform.domain.post.mapper.PostMapper;
-import com.banmo.platform.domain.post.model.PostCreateRequest;
+import com.banmo.platform.domain.post.model.Post;
 import com.banmo.platform.domain.post.model.PostDetailDto;
-import com.banmo.platform.domain.post.model.PostDetailDto;
+import com.banmo.platform.domain.post.model.PostRequestDto;
 import com.banmo.platform.domain.post.model.PostResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,12 +26,23 @@ public class PostService {
     }
 
     @Transactional
-    public void savePost(PostCreateRequest dto, String email) {
-        // 1. 작성자(Member) ID 조회
-        Member writer = memberMapper.findByEmail(email);
+    public Long createPost(PostRequestDto request, Long writerId) {
+        Post post = new Post();
+        // 폼에서 입력받은 데이터 복사
+        post.setWriterId(writerId);
+        post.setCategory(request.getCategory());
+        post.setInstrument(request.getInstrument());
+        post.setTitle(request.getTitle());
+        post.setContent(request.getContent());
+        post.setLocation(request.getLocation());
+        post.setPlace(request.getPlace());
+        post.setActDate(request.getActDate());
+        post.setActTime(request.getActTime());
+        post.setPayAmount(request.getPayAmount());
+        post.setPayType(request.getPayType());
 
-        // 2. DTO를 Entity/Map으로 변환하여 매퍼 전달
-        postMapper.insertPost(dto, writer.getMemberId());
+        postMapper.savePost(post);
+        return post.getPostId();
     }
 
     public PostDetailDto getPostDetail(Long id) {

@@ -20,7 +20,7 @@ public interface PostMapper {
 
     List<PostResponseDto> findByWriterId(@Param("writerId") Long writerId);
 
-    void insertPost(@Param("dto") PostCreateRequest dto, @Param("writerId") Long writerId);
+    void insertPost(@Param("dto") PostRequestDto dto, @Param("writerId") Long writerId);
 
     PostDetailDto findPostDetailById(@Param("postId") Long postId);
 

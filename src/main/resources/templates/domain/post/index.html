@@ -27,6 +27,12 @@
 </nav>
 
 <section class="bg-white px-4 py-6 border-b border-gray-100">
+    <div class="flex gap-4 items-center">
+        <div th:if="${session.loginMember != null}">
+            <span th:text="${session.loginMember.nickname}">사용자</span>님 환영합니다!
+        </div>
+        <a th:if="${session.loginMember == null}" href="/login" class="...">로그인</a>
+    </div>
     <h2 class="text-xl font-bold mb-4 px-1">어떤 반주를 찾으시나요?</h2>
 
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
@@ -109,7 +115,9 @@
         <span class="text-xl">📍</span>
         <span class="text-[10px]">내 근처</span>
     </div>
-    <button class="absolute -top-6 left-1/2 -translate-x-1/2 bg-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-indigo-200 text-2xl flex items-center justify-center font-light">
+    <button type="button"
+            onclick="handleWriteClick()"
+            class="absolute -top-6 left-1/2 -translate-x-1/2 bg-indigo-600 text-white w-14 h-14 rounded-full shadow-lg shadow-indigo-200 text-2xl flex items-center justify-center font-light z-[100] cursor-pointer pointer-events-auto">
         +
     </button>
     <div class="flex flex-col items-center gap-1 text-gray-400">
@@ -121,6 +129,21 @@
         <span class="text-[10px]">내 정보</span>
     </div>
 </div>
+<script th:inline="javascript">
+    function handleWriteClick() {
+        console.log("플러스 버튼 클릭됨!");
 
+        // 타임리프가 컨트롤러에서 넘겨준 loginMember를 확인합니다.
+        const isLogin = [[${loginMember != null}]];
+
+        if (!isLogin) {
+            if (confirm("로그인이 필요한 서비스입니다. 로그인하시겠습니까?")) {
+                location.href = "/login?redirectURL=" + encodeURIComponent(window.location.href);
+            }
+        } else {
+            location.href = "/posts/new";
+        }
+    }
+</script>
 </body>
 </html>
